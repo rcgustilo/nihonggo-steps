@@ -17,13 +17,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Build debug APK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # download servers sometimes answer "too many requests": wait and try again
+          for try in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon --stacktrace && break
+            sleep 60
+          done
           cp app/build/outputs/apk/debug/app-debug.apk NihongoSteps.apk
 
       - uses: actions/upload-artifact@v4
