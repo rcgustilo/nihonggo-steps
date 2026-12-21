@@ -19,7 +19,7 @@ public final class Progress {
 
     private Progress() { }
 
-    private static SharedPreferences prefs(Context c) {
+    static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences(P, Context.MODE_PRIVATE);
     }
 
@@ -115,6 +115,15 @@ public final class Progress {
         return Math.min(from, Data.SESSIONS);
     }
 
+    /** Marks sessions 1 to n as finished and moves to the next one. */
+    static void markUpTo(Context c, int n) {
+        boolean[] d = done(c);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= Data.SESSIONS; i++) sb.append(i <= n || d[i] ? '1' : '0');
+        prefs(c).edit().putString("done", sb.toString()).apply();
+        setCurrent(c, n + 1);
+    }
+
     // ---- conversation checks ----
     /** Sessions finished since the last conversation check, oldest first. */
     public static java.util.List<Integer> pendingCheck(Context c) {
@@ -173,6 +182,9 @@ public final class Progress {
     }
 
     // ---- settings ----
+    /** Most older words brought back in one lesson. */
+    public static int reviewMax(Context c) { return prefs(c).getInt("reviewMax", 30); }
+    public static void setReviewMax(Context c, int n) { prefs(c).edit().putInt("reviewMax", n).apply(); }
     public static float rate(Context c) { return prefs(c).getFloat("rate", 0.75f); }
     public static void setRate(Context c, float r) { prefs(c).edit().putFloat("rate", r).apply(); }
     public static boolean showRomaji(Context c) { return prefs(c).getBoolean("romaji", true); }

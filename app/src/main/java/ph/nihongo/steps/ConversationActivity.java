@@ -778,7 +778,10 @@ public class ConversationActivity extends Activity {
         Map<Integer, int[]> bySession = new java.util.TreeMap<>();
         List<Turn> missed = new ArrayList<>();
         for (Turn t : turns) {
-            if (t.correct) score++; else missed.add(t);
+            if (t.correct) score++; else {
+                missed.add(t);
+                SrsStore.miss(this, t.item);   // comes back in the next lesson
+            }
             skillAll[t.type]++;
             if (t.correct) skillRight[t.type]++;
             int[] s = bySession.get(t.session);

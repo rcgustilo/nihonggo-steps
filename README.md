@@ -13,11 +13,23 @@
 2. **Listen:** 🔊 plays the word in a Japanese voice, at a slow, relaxed or normal speed. "▶ Play all" reads all 5.
 3. **Speak:** 🎤 opens Google speech recognition in Japanese and checks what you said. A matching answer shows ✓ Great!
    - Recognition often writes kanji for a kana phrase. If it heard you correctly but didn't match, tap "It was right ✓".
-4. **Finish ✓:** shows your progress tracker:
+4. **Practice ▸:** a quiz that finishes the lesson. Each of the 5 words comes up three times (read it, hear it, find it in Japanese), mixed with up to 30 older words. A missed word is asked again until you get it.
+5. **Progress tracker**, after the practice:
    - sessions done out of 1000 and the percentage;
    - words and phrases practised;
    - daily streak and best streak;
    - sessions today.
+
+## Words keep coming back
+- **Schedule:** every word returns after about 1, 3, 7, 16, 35, 90 and 180 lessons or days, whichever comes first. New and missed words go first. If more words are due than fit, the rest wait for the next lesson.
+- **Missed words** start again from 1, including words missed in a conversation check.
+- **How many:** choose 10, 20, 30 (default) or 40 old words per lesson in the menu.
+- **Review only:** menu → 🔁 Review old words.
+
+## Keep your progress
+- **Backup:** menu → Save progress to a file, and Load progress from a file.
+- **Fresh install:** menu → "I already finished up to…" marks earlier sessions as done.
+- Each GitHub build is signed with a new key, so Android may ask you to uninstall the old app first. That erases its progress, so save it to a file before you uninstall.
 
 ## Conversation check (every 10 sessions)
 After every 10 finished sessions (you can choose 5, 10, 15, 20 or never in the menu), the app offers a **conversation check**: a short spoken back-and-forth about the sessions since the last check.

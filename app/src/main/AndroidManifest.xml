@@ -41,6 +41,13 @@
             android:parentActivityName=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density" />
 
+        <activity
+            android:name=".PracticeActivity"
+            android:exported="false"
+            android:label="Practice"
+            android:parentActivityName=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density" />
+
         <receiver
             android:name=".LearnWidget"
             android:exported="false"

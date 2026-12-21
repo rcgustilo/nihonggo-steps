@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.net.Uri;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -21,6 +22,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,12 +35,13 @@ public class MainActivity extends Activity {
 
     public static final String EXTRA_SESSION = "session";
     private static final int REQ_SPEAK = 100;
-    private static final int M_GOTO = 1, M_SPEED = 2, M_ROMAJI = 3, M_PROGRESS = 4, M_ABOUT = 5, M_CHECK = 6, M_CHECK_EVERY = 7;
+    private static final int M_GOTO = 1, M_SPEED = 2, M_ROMAJI = 3, M_PROGRESS = 4, M_ABOUT = 5, M_CHECK = 6, M_CHECK_EVERY = 7,
+            M_REVIEW = 8, M_REVIEW_MAX = 9, M_SAVE = 10, M_LOAD = 11, M_MARK = 12, M_SKIP = 13;
+    private static final int REQ_PRACTICE = 50, REQ_SAVE = 51, REQ_LOAD = 52;
 
     private Speaker speaker;
     private int session;
     private List<Data.Item> items;
-    private boolean[] spokenOk;
     private final List<View> cards = new ArrayList<>();
 
     private TextView title, topic, stats;
@@ -62,7 +68,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btn_prev).setOnClickListener(v -> show(session - 1));
         findViewById(R.id.btn_next).setOnClickListener(v -> show(session + 1));
         findViewById(R.id.btn_play_all).setOnClickListener(v -> playAll());
-        findViewById(R.id.btn_finish).setOnClickListener(v -> finishSession());
+        findViewById(R.id.btn_finish).setOnClickListener(v -> startPractice(session));
 
         int start = getIntent().getIntExtra(EXTRA_SESSION, Progress.current(this));
         show(start);
@@ -94,12 +100,11 @@ public class MainActivity extends Activity {
         session = s;
         Progress.setCurrent(this, s);
         items = Data.session(this, s);
-        spokenOk = new boolean[items.size()];
         LearnWidget.updateAll(this);
 
         boolean done = Progress.done(this)[s];
         title.setText(getString(R.string.session_of, s, Data.SESSIONS) + (done ? "  ✓" : ""));
-        topic.setText(items.isEmpty() ? "" : items.get(0).topic);
+        showTopic();
         refreshStats();
 
         list.removeAllViews();
@@ -125,10 +130,15 @@ public class MainActivity extends Activity {
             list.addView(card);
             cards.add(card);
         }
-        updateFinishLabel();
+        ((Button) findViewById(R.id.btn_finish)).setText(R.string.practice);
         scroll.post(() -> scroll.scrollTo(0, 0));
         findViewById(R.id.btn_prev).setEnabled(s > 1);
         findViewById(R.id.btn_next).setEnabled(s < Data.SESSIONS);
+    }
+
+    private void showTopic() {
+        int old = SrsStore.dueItems(this, session, Progress.reviewMax(this)).size();
+        topic.setText((items.isEmpty() ? "" : items.get(0).topic) + (old > 0 ? "  ·  🔁 + " + old + " old words in practice" : ""));
     }
 
     private void refreshStats() {
@@ -167,6 +177,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_PRACTICE) {
+            if (res == RESULT_OK) lessonFinished();
+            return;
+        }
+        if (req == REQ_SAVE || req == REQ_LOAD) {
+            if (res == RESULT_OK && data != null && data.getData() != null) backupFile(req == REQ_SAVE, data.getData());
+            return;
+        }
         int idx = req - REQ_SPEAK;
         if (idx < 0 || idx >= items.size() || res != RESULT_OK || data == null) return;
         ArrayList<String> heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
@@ -189,7 +207,6 @@ public class MainActivity extends Activity {
     }
 
     private void markSpoken(int idx, boolean byHand) {
-        spokenOk[idx] = true;
         View card = cards.get(idx);
         card.setActivated(true);
         if (byHand) {
@@ -198,23 +215,18 @@ public class MainActivity extends Activity {
             fb.setTextColor(getColor(R.color.good));
             card.findViewById(R.id.btn_ok).setVisibility(View.GONE);
         }
-        updateFinishLabel();
-    }
-
-    private void updateFinishLabel() {
-        int n = 0;
-        for (boolean b : spokenOk) if (b) n++;
-        ((Button) findViewById(R.id.btn_finish)).setText(getString(R.string.finish_n, n, items.size()));
     }
 
     // ---------------- finishing and progress ----------------
 
-    private void finishSession() {
+    /** Practice on a session (which finishes it), or on older words only when s is 0. */
+    private void startPractice(int s) {
         speaker.stop();
-        Progress.finish(this, session);
-        Progress.addPending(this, session);
-        refreshStats();
-        LearnWidget.updateAll(this);
+        startActivityForResult(new Intent(this, PracticeActivity.class).putExtra(PracticeActivity.EXTRA_SESSION, s), REQ_PRACTICE);
+    }
+
+    private void lessonFinished() {
+        show(session);   // refreshes the tick and the counts
         int next = Progress.nextUnfinished(this, Math.min(session + 1, Data.SESSIONS));
         showProgress(true, next);
     }
@@ -236,6 +248,9 @@ public class MainActivity extends Activity {
         ((TextView) v.findViewById(R.id.p_words)).setText(getString(R.string.p_words, words, total));
         ((TextView) v.findViewById(R.id.p_streak)).setText(getString(R.string.p_streak, Progress.streak(this), Progress.best(this)));
         StringBuilder today = new StringBuilder(getString(R.string.p_today, Progress.sessionsOn(this, Progress.today())));
+        Srs srs = SrsStore.get(this);
+        int strong = srs.strongCount();
+        today.append("\n\nMemory: ").append(strong).append(" strong, ").append(srs.words.size() - strong).append(" still coming back");
         List<String> checks = Progress.checkLines(this, 3);
         if (!checks.isEmpty()) {
             today.append("\n\nConversation checks:");
@@ -281,7 +296,13 @@ public class MainActivity extends Activity {
         menu.add(0, M_ROMAJI, 3, R.string.m_romaji);
         menu.add(0, M_CHECK, 1, "🗣 Conversation check");
         menu.add(0, M_CHECK_EVERY, 3, "Conversation check every…");
-        menu.add(0, M_ABOUT, 4, R.string.m_about);
+        menu.add(0, M_REVIEW, 1, "🔁 Review old words");
+        menu.add(0, M_REVIEW_MAX, 3, "Old words per lesson…");
+        menu.add(0, M_SKIP, 3, "Finish without practice");
+        menu.add(0, M_SAVE, 4, "Save progress to a file");
+        menu.add(0, M_LOAD, 4, "Load progress from a file");
+        menu.add(0, M_MARK, 4, "I already finished up to…");
+        menu.add(0, M_ABOUT, 5, R.string.m_about);
         return true;
     }
 
@@ -292,6 +313,15 @@ public class MainActivity extends Activity {
             case M_PROGRESS: showProgress(false, session); return true;
             case M_SPEED: chooseSpeed(); return true;
             case M_CHECK: startCheck(); return true;
+            case M_REVIEW: startPractice(0); return true;
+            case M_REVIEW_MAX: chooseReviewMax(); return true;
+            case M_SKIP:
+                SrsStore.finishLesson(this, session, new ArrayList<>());
+                lessonFinished();
+                return true;
+            case M_SAVE: pickFile(true); return true;
+            case M_LOAD: pickFile(false); return true;
+            case M_MARK: askFinishedUpTo(); return true;
             case M_CHECK_EVERY: chooseCheckEvery(); return true;
             case M_ROMAJI:
                 Progress.setShowRomaji(this, !Progress.showRomaji(this));
@@ -303,6 +333,89 @@ public class MainActivity extends Activity {
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void chooseReviewMax() {
+        final int[] opts = {10, 20, 30, 40};
+        String[] names = {"Up to 10 (short)", "Up to 20", "Up to 30 (default)", "Up to 40 (long)"};
+        int cur = Progress.reviewMax(this), sel = 2;
+        for (int i = 0; i < opts.length; i++) if (opts[i] == cur) sel = i;
+        new AlertDialog.Builder(this).setTitle("Old words per lesson")
+                .setSingleChoiceItems(names, sel, (d, w) -> {
+                    Progress.setReviewMax(this, opts[w]);
+                    showTopic();
+                    d.dismiss();
+                }).show();
+    }
+
+    private void pickFile(boolean save) {
+        Intent i = new Intent(save ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(save ? "application/json" : "*/*");
+        if (save) i.putExtra(Intent.EXTRA_TITLE, "nihongo-steps-" + Progress.today() + ".json");
+        try {
+            startActivityForResult(i, save ? REQ_SAVE : REQ_LOAD);
+        } catch (ActivityNotFoundException e) {
+            toast("No file app found on this phone.");
+        }
+    }
+
+    private void backupFile(boolean save, Uri uri) {
+        try {
+            if (save) {
+                try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) {
+                    o.write(SrsStore.backup(this).getBytes(StandardCharsets.UTF_8));
+                }
+                toast("Progress saved.");
+                return;
+            }
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                byte[] buf = new byte[8192];
+                for (int n; (n = in.read(buf)) > 0; ) {
+                    all.write(buf, 0, n);
+                    if (all.size() > 5_000_000) throw new java.io.IOException("too large");
+                }
+            }
+            String text = new String(all.toByteArray(), StandardCharsets.UTF_8);
+            new AlertDialog.Builder(this).setTitle("Load this progress?")
+                    .setMessage("It replaces the progress in the app now.")
+                    .setPositiveButton("Load", (d, w) -> {
+                        try {
+                            SrsStore.restore(this, text);
+                            speaker.setRate(Progress.rate(this));
+                            show(Progress.current(this));
+                            toast("Progress loaded.");
+                        } catch (Exception e) {
+                            toast("That is not a Nihongo Steps progress file. Nothing was changed.");
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null).show();
+        } catch (Exception e) {
+            toast(save ? "Could not save the file." : "Could not read that file.");
+        }
+    }
+
+    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+
+    private void askFinishedUpTo() {
+        EditText e = new EditText(this);
+        e.setInputType(InputType.TYPE_CLASS_NUMBER);
+        e.setHint("1 - " + Data.SESSIONS);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        e.setPadding(pad, pad, pad, pad);
+        new AlertDialog.Builder(this).setTitle("I already finished up to session…")
+                .setMessage("Marks every session up to this one as done and brings their words back for review.")
+                .setView(e)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    try {
+                        int n = Integer.parseInt(e.getText().toString().trim());
+                        if (n < 1 || n > Data.SESSIONS) return;
+                        SrsStore.markUpTo(this, n);
+                        show(Progress.current(this));
+                    } catch (NumberFormatException ignored) { }
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void askSession() {
@@ -356,7 +469,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (overall != null) refreshStats();
+        if (overall != null) { refreshStats(); showTopic(); }
     }
 
     private void chooseSpeed() {

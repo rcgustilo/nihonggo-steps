@@ -6,7 +6,9 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** The 1000 sessions, read once from assets/sessions.tsv
  *  (session, topic, japanese, reading, romaji, meaning). */
@@ -27,6 +29,18 @@ public final class Data {
             this.meaning = meaning;
         }
 
+        /** True for a single kana, where the thing to learn is its sound and not a meaning. */
+        public boolean isSound() {
+            return meaning.contains("Example") || topic.startsWith("Hiragana ") || topic.startsWith("Combined sounds")
+                    || topic.startsWith("More combined") || (topic.startsWith("Katakana ") && !topic.contains("everyday"));
+        }
+
+        /** Identifies the word in the review schedule, wherever it appears. */
+        public String key() { return isSound() ? "#" + japanese : japanese; }
+
+        /** How the word is written in kana. */
+        public String sound() { return reading.isEmpty() ? japanese : reading; }
+
         /** Text for text-to-speech: blanks and slashes made speakable. */
         public String speakText() {
             // The kana reading is spoken when there is one, so kanji are never misread
@@ -36,6 +50,7 @@ public final class Data {
     }
 
     private static List<List<Item>> sessions;
+    private static Map<String, Item> keys;
     private static int totalItems;
 
     private Data() { }
@@ -68,6 +83,24 @@ public final class Data {
         if (n < 1) n = 1;
         if (n > SESSIONS) n = SESSIONS;
         return sessions.get(n);
+    }
+
+    /** Items by review key: the first place each word appears. */
+    public static synchronized Map<String, Item> byKey(Context c) {
+        load(c);
+        if (keys == null) {
+            keys = new HashMap<>();
+            for (List<Item> l : sessions) for (Item it : l) if (!keys.containsKey(it.key())) keys.put(it.key(), it);
+        }
+        return keys;
+    }
+
+    /** Items from sessions close to n, used as wrong answers. */
+    public static List<Item> near(Context c, int n) {
+        load(c);
+        List<Item> out = new ArrayList<>();
+        for (int s = Math.max(1, n - 10); s <= Math.min(SESSIONS, n + 2); s++) out.addAll(sessions.get(s));
+        return out;
     }
 
     public static int totalItems(Context c) {
