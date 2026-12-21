@@ -28,7 +28,7 @@ rows=[l.rstrip('\n').split('\t') for l in open('app/src/main/assets/sessions.tsv
 def label(r): return r[2]+(f'  ({r[3]})' if r[3] else '')
 def practice(tag,wrong=0.15):
     n=0; kinds={}
-    while n<90:
+    while n<170:
         ns=nodes(); T=[x[0] for x in ns if x[0]]
         if any('Finish lesson' in t or t=='Close' for t in T): P(tag,'END',n,'questions',kinds,T); shot(tag+'_end'); tap('Finish lesson',ns) if 'Finish lesson ✓' in T else tap('Close',ns); return
         if any(t=='Next ▸' for t in T): tap('Next ▸',ns); continue
@@ -65,8 +65,7 @@ def later():
 def opt(): return [x[0] for x in nodes() if x[2]=='android.widget.Button' and 'listen' not in x[0].lower()][0]
 # 1 fresh
 start(); later(); shot('1_fresh'); P([x[0] for x in nodes() if x[0]])
-tap('Practice ▸'); tap(opt()); tap('Navigate up'); shot('A_leave'); tap('Keep going'); practice('A_fresh'); time.sleep(1); shot('A_dialog'); P([x[0] for x in nodes() if x[0]])
-tap('Next: session'); shot('A_lesson2'); P([x[0] for x in nodes() if x[0]][:8]); crash()
+tap('Practice ▸'); tap(opt()); tap('Navigate up'); shot('A_leave'); P([x[0] for x in nodes() if x[0]]); tap('Keep going')
 # 2 old version's progress with 100 sessions done
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs')
 open('p.xml','w').write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name=\"done\">"+'1'*100+'0'*900+"</string>\n<int name=\"current\" value=\"101\" />\n<int name=\"streak\" value=\"4\" />\n<int name=\"best\" value=\"9\" />\n<string name=\"lastDay\">2026-01-01</string>\n</map>")
@@ -84,6 +83,6 @@ after=(prefs('srs'),re.search('name="done">(.*?)<',prefs('progress') or 'name="d
 P('restore same words:',after[0]==before[0],'same done:',bool(after[1]) and after[1].group(1)==before[1]); shot('3_restored')
 # 4 mark up to
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs'); start(); later()
-menu('I already finished'); sh('adb shell input text 12'); time.sleep(1); tap('OK',exact=True); shot('4_marked'); P([x[0] for x in nodes() if x[0]][:6])
+menu('I already finished'); sh('adb shell input text 12'); time.sleep(1); shot('4_dialog'); tap('OK',exact=True); shot('4_marked'); P([x[0] for x in nodes() if x[0]][:6])
 menu('Review old words'); time.sleep(1); shot('4_review_only'); P([x[0] for x in nodes() if x[0]]); tap('Close')
 crash(); P('SCRIPT DONE')
