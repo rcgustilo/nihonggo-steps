@@ -33,7 +33,7 @@ def practice(tag,wrong=0.15):
         if any('Finish lesson' in t or t=='Close' for t in T): P(tag,'END',n,'questions',kinds,T); shot(tag+'_end'); tap('Finish lesson',ns) if 'Finish lesson ✓' in T else tap('Close',ns); return
         if any(t=='Next ▸' for t in T): tap('Next ▸',ns); continue
         pr=[t for t in T if t.endswith('?') and ('mean' in t or 'one' in t or 'read' in t) or t.startswith('Say this') or t.startswith('Which')]
-        if not pr: time.sleep(.5); n+=.1; continue
+        if not pr: time.sleep(.5); n+=1; P('no prompt',T); continue
         kind=pr[0]
         if kind not in kinds: shot(f'{tag}_q{len(kinds)}'); P(tag,kind,T)
         kinds[kind]=kinds.get(kind,0)+1; n+=1
@@ -41,7 +41,7 @@ def practice(tag,wrong=0.15):
             tap('Show the answer',ns); 
             if kinds[kind]==1: shot(tag+'_recall')
             tap('I forgot' if random.random()<wrong else 'I knew it'); time.sleep(.6); continue
-        opts=[x for x in ns if x[2].endswith('Button') and x[0] and 'Listen' not in x[0]]
+        opts=[x for x in ns if x[2]=='android.widget.Button' and x[0] and 'listen' not in x[0].lower()]
         if not 2<=len(opts)<=4: P('BAD OPTIONS',T)
         i=T.index(kind); q=T[i+1] if i+1<len(T) else ''
         good=None
@@ -62,9 +62,10 @@ def start(): sh(f'adb shell am start -W -n {PK}/.MainActivity'); time.sleep(4);
 def later():
     ns=nodes()
     if any(x[0].lower()=='later' for x in ns): P('no JP voice dialog shown'); tap('later',ns,True)
+def opt(): return [x[0] for x in nodes() if x[2]=='android.widget.Button' and 'listen' not in x[0].lower()][0]
 # 1 fresh
 start(); later(); shot('1_fresh'); P([x[0] for x in nodes() if x[0]])
-tap('Practice ▸'); practice('A_fresh'); time.sleep(1); shot('A_dialog'); P([x[0] for x in nodes() if x[0]])
+tap('Practice ▸'); tap(opt()); tap('Navigate up'); shot('A_leave'); tap('Keep going'); practice('A_fresh'); time.sleep(1); shot('A_dialog'); P([x[0] for x in nodes() if x[0]])
 tap('Next: session'); shot('A_lesson2'); P([x[0] for x in nodes() if x[0]][:8]); crash()
 # 2 old version's progress with 100 sessions done
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs')
