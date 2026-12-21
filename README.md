@@ -13,7 +13,7 @@
 2. **Listen:** 🔊 plays the word in a Japanese voice, at a slow, relaxed or normal speed. "▶ Play all" reads all 5.
 3. **Speak:** 🎤 opens Google speech recognition in Japanese and checks what you said. A matching answer shows ✓ Great!
    - Recognition often writes kanji for a kana phrase. If it heard you correctly but didn't match, tap "It was right ✓".
-4. **Practice ▸:** a quiz that finishes the lesson. Each of the 5 words comes up three times (read it, hear it, find it in Japanese), mixed with up to 30 older words. A missed word is asked again until you get it.
+4. **Practice ▸:** a quiz that finishes the lesson. Each of the 5 words comes up three times (read it, hear it, find it in Japanese), mixed with up to 30 older words. A missed word is asked again, up to three times, and returns in the next lesson.
 5. **Progress tracker**, after the practice:
    - sessions done out of 1000 and the percentage;
    - words and phrases practised;

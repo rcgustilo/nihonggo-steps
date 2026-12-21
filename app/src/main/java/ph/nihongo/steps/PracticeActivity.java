@@ -171,7 +171,7 @@ public class PracticeActivity extends Activity {
         if (right) {
             ui.postDelayed(this::ask, showAnswer ? 1700 : 500);
         } else {
-            body.addView(text("This one will come back in a moment.", 14, R.color.ink_soft));
+            body.addView(text("This one will come back soon.", 14, R.color.ink_soft));
             Button next = option("Next ▸");
             next.setOnClickListener(v -> ask());
             body.addView(next);
