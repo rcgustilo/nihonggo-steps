@@ -206,6 +206,10 @@ public class PracticeActivity extends Activity {
             big("よくできました！", 30);
             sub("Right the first time: " + quiz.firstRight + " of " + quiz.firstAll);
         }
+        Button ok = option(session > 0 ? "Finish lesson ✓" : "Close");
+        paint(ok, R.color.good);
+        ok.setOnClickListener(v -> finish());
+        body.addView(ok);
         if (!quiz.missed.isEmpty()) {
             prompt("These will come back soon (tap to hear):");
             for (Data.Item it : quiz.missed.values()) {
@@ -214,10 +218,6 @@ public class PracticeActivity extends Activity {
                 body.addView(b);
             }
         }
-        Button ok = option(session > 0 ? "Finish lesson ✓" : "Close");
-        paint(ok, R.color.good);
-        ok.setOnClickListener(v -> finish());
-        body.addView(ok);
     }
 
     // ---------------- small views ----------------
