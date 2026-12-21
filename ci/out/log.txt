@@ -1,0 +1,40 @@
+Performing Streamed Install
+Success
+
+['Nihongo Steps', 'More options', 'Session 1 of 1000', 'Greetings', '0 / 1000 sessions done · 🔥 0-day streak', '1', 'おはよう ございます', 'o-ha-yō go-zai-mas', 'Good morning (polite)', '🔊 LISTEN', '🎤 SPEAK', '2', 'こんにちは', 'kon-ni-chi-wa', 'Hello / Good afternoon', '🔊 LISTEN', '🎤 SPEAK', '3', 'こんばんは', 'kon-ban-wa', 'Good evening', '🔊 LISTEN', '🎤 SPEAK', '◀', '▶ PLAY ALL', 'PRACTICE ▸', '▶']
+A_fresh What does this mean? ['Navigate up', 'Practice: session 1', '2 of 15', 'What does this mean?', 'こんばんは', '🔊 LISTEN', 'Please (when asking for something)', 'Excuse me / Sorry', 'Good evening', 'Pleased to meet you']
+A_fresh Listen. What does it mean? ['Navigate up', 'Practice: session 1', '6 of 15', 'Listen. What does it mean?', '🔊 LISTEN', 'Please (when asking for something)', 'Hello / Good afternoon', 'Yes', 'Excuse me / Sorry']
+A_fresh Which one is this in Japanese? ['Navigate up', 'Practice: session 1', '25 of 31', 'Which one is this in Japanese?', 'Hello / Good afternoon', 'フィリピンじん です', 'わたしは ___ です', 'よろしく おねがいします', 'こんにちは']
+A_fresh END 36 questions {'What does this mean?': 4, 'Listen. What does it mean?': 27, 'Which one is this in Japanese?': 5} ['Navigate up', 'Practice: session 1', 'Done', 'よくできました！', 'Right the first time: 10 of 15', 'These will come back soon (tap to hear):', '🔊  こんにちは  kon-ni-chi-wa\nHello / Good afternoon', '🔊  おはよう ございます  o-ha-yō go-zai-mas\nGood morning (polite)', '🔊  すみません  su-mi-ma-sen\nExcuse me / Sorry', '🔊  こんばんは  kon-ban-wa\nGood evening', '🔊  ありがとう ございます  a-ri-ga-tō go-zai-mas\nThank you (polite)', 'Finish lesson ✓']
+['Session 1 complete! 🎉', 'Stage 1: greetings and polite basics', '0.1%', 'Sessions: 1 of 1000', 'Words and phrases practised: 5 of 5002', 'Streak: 1 days (best 1)', 'Sessions today: 1\n\nMemory: 0 strong, 5 still coming back\n\nNext check: after 9 more session(s)', 'STAY HERE', 'NEXT: SESSION 2']
+['Nihongo Steps', 'More options', 'Session 2 of 1000', 'Yes, no and please  ·  🔁 + 5 old words in practice', '1 / 1000 sessions done · 🔥 1-day streak', '1', 'はい', 'ha-i']
+CRASH LOG: none
+['Nihongo Steps', 'More options', 'Session 101 of 1000', 'JLPT N5 vocabulary  ·  🔁 + 30 old words in practice', '100 / 1000 sessions done · 🔥 0-day streak', '1', 'まだ', 'mada']
+srs entries 5
+B_migrated What does this mean? ['Navigate up', 'Practice: session 101', '1 of 45', 'What does this mean?', 'まだ', '🔊 LISTEN', 'to show, to display', 'yet, still, besides', 'a lock; a key', 'older sister (formal)']
+B_migrated Listen. What does it mean? ['Navigate up', 'Practice: session 101', '6 of 46  ·  🔁 old word', 'Listen. What does it mean?', '🔊 LISTEN', 'early', 'pen', 'language; word(s); expression(s)', 'why (same as どうして)']
+B_migrated Say this in Japanese, then check ['Navigate up', 'Practice: session 101', '7 of 46  ·  🔁 old word', 'Say this in Japanese, then check', 'Hospital', 'Show the answer']
+B_migrated Which one is this in Japanese? ['Navigate up', 'Practice: session 101', '61 of 78', 'Which one is this in Japanese?', 'yet, still, besides', '両親  (りょうしん)', '赤い  (あかい)', '春  (はる)', 'まだ']
+B_migrated TOO LONG
+['Navigate up', 'Practice: session 101', '90 of 100  ·  once more', 'Listen. What does it mean?', '🔊 LISTEN', 'post office', 'to run', 'terrible (in reference to food), unappetizing, unpleasant (taste)', 'language; word(s); expression(s)', '郵便局  (ゆうびんきょく)\nyūbinkyoku\npost office', 'This one will come back in a moment.', 'Next ▸']
+NOT FOUND Stay here ['Navigate up', 'Practice: session 101', '90 of 100  ·  once more', 'Listen. What does it mean?', '🔊 LISTEN', 'post office', 'to run', 'terrible (in reference to food), unappetizing, unpleasant (taste)', 'language; word(s); expression(s)', '郵便局  (ゆうびんきょく)\nyūbinkyoku\npost office', 'This one will come back in a moment.', 'Next ▸']
+NOT FOUND More options ['Navigate up', 'Practice: session 101', '90 of 100  ·  once more', 'Listen. What does it mean?', '🔊 LISTEN', 'post office', 'to run', 'terrible (in reference to food), unappetizing, unpleasant (taste)', 'language; word(s); expression(s)', '郵便局  (ゆうびんきょく)\nyūbinkyoku\npost office', 'This one will come back in a moment.', 'Next ▸']
+NOT FOUND save ['Navigate up', 'Practice: session 101', '90 of 100  ·  once more', 'Listen. What does it mean?', '🔊 LISTEN', 'post office', 'to run', 'terrible (in reference to food), unappetizing, unpleasant (taste)', 'language; word(s); expression(s)', '郵便局  (ゆうびんきょく)\nyūbinkyoku\npost office', 'This one will come back in a moment.', 'Next ▸']
+files /sdcard/Documents:
+total 0
+
+/sdcard/Download:
+total 0
+
+NOT FOUND nihongo-steps- ['Images', 'Audio', 'Videos', 'Documents', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'u.xml', '10:03\u202fPM, 7.20 kB, XML document', 'Preview the file u.xml']
+NOT FOUND Load ['Images', 'Audio', 'Videos', 'Documents', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'u.xml', '10:03\u202fPM, 7.20 kB, XML document', 'Preview the file u.xml']
+NOT FOUND LOAD ['Images', 'Audio', 'Videos', 'Documents', 'Recent files', 'Grid view', 'Show roots', 'Recent', 'Search', 'More options', 'u.xml', '10:03\u202fPM, 7.20 kB, XML document', 'Preview the file u.xml']
+restore same words: False same done: False
+NOT FOUND I already finished ['Sort by...', 'Show hidden files']
+NOT FOUND OK ['Sort by...', 'Show hidden files']
+['Sort by...', 'Show hidden files']
+NOT FOUND More options ['Sort by...', 'Show hidden files']
+['Sort by...', 'Show hidden files']
+NOT FOUND Close ['Sort by...', 'Show hidden files']
+CRASH LOG: none
+SCRIPT DONE
