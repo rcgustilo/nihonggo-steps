@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * The questions of one practice: each lesson word three times (read it, hear it, find it in Japanese),
- * mixed with older words that are due. A missed question comes back until it is right.
+ * mixed with older words that are due. A missed word is asked again, up to 3 times in one practice.
  * No Android code here, so it can be tested on a computer.
  */
 final class Quiz {
@@ -29,6 +29,9 @@ final class Quiz {
             this.item = item; this.type = type; this.old = old; this.again = again;
         }
     }
+
+    static final int MAX_REPEATS = 3;
+    private final Map<String, Integer> repeats = new LinkedHashMap<>();
 
     final List<Q> queue = new ArrayList<>();
     int index = 0, firstRight = 0, firstAll = 0;
@@ -70,7 +73,13 @@ final class Quiz {
         if (!q.again) { firstAll++; if (right) firstRight++; }
         if (!right) {
             missed.put(q.item.key(), q.item);
-            queue.add(Math.min(index + 4, queue.size()), new Q(q.item, q.type, q.old, true));
+            int n = repeats.containsKey(q.item.key()) ? repeats.get(q.item.key()) : 0;
+            if (n < MAX_REPEATS) {   // after that it waits for the next lesson
+                repeats.put(q.item.key(), n + 1);
+                // a word missed by ear is shown in writing the next time
+                int type = q.type == LISTEN ? MEANING : q.type;
+                queue.add(Math.min(index + 4, queue.size()), new Q(q.item, type, q.old, true));
+            }
         }
         index++;
     }
