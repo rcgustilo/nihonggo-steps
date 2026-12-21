@@ -79,7 +79,7 @@ tap('Stay here'); before=(prefs('srs'),re.search('name="done">(.*?)<',prefs('pro
 # 3 backup, wipe, restore
 menu('Save progress'); time.sleep(3); shot('3_save'); tap('save',exact=False) ; time.sleep(3); P('files',sh('adb shell ls -l /sdcard/Download /sdcard/Documents'))
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs'); start(); later()
-menu('Load progress'); time.sleep(3); shot('3_load'); P([x[0] for x in nodes() if x[0]]); tap('nihongo-steps-'); time.sleep(3); shot('3_confirm'); P([x[0] for x in nodes() if x[0]]); tap('Load',exact=True) or tap('LOAD',exact=True); time.sleep(2)
+menu('Load progress'); time.sleep(3); shot('3_load'); P([x[0] for x in nodes() if x[0]]); tap([x[0] for x in nodes() if x[0].startswith('nihongo-steps-')][0],exact=True); time.sleep(3); shot('3_confirm'); P([x[0] for x in nodes() if x[0]]); tap('Load',exact=True) or tap('LOAD',exact=True); time.sleep(2)
 after=(prefs('srs'),re.search('name="done">(.*?)<',prefs('progress') or 'name="done"><'))
 P('restore same words:',after[0]==before[0],'same done:',bool(after[1]) and after[1].group(1)==before[1]); shot('3_restored')
 # 4 mark up to
