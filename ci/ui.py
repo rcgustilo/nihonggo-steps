@@ -33,7 +33,8 @@ def practice(tag,wrong=0.15):
         if any('Finish lesson' in t or t=='Close' for t in T): P(tag,'END',n,'questions',kinds,T); shot(tag+'_end'); tap('Finish lesson',ns) if 'Finish lesson ✓' in T else tap('Close',ns); return
         if any(t=='Next ▸' for t in T): tap('Next ▸',ns); continue
         pr=[t for t in T if t.endswith('?') and ('mean' in t or 'one' in t or 'read' in t) or t.startswith('Say this') or t.startswith('Which')]
-        if not pr: time.sleep(.5); n+=1; P('no prompt',T); continue
+        if not pr:
+            time.sleep(.5); n+=10; P('no prompt',T); continue
         kind=pr[0]
         if kind not in kinds: shot(f'{tag}_q{len(kinds)}'); P(tag,kind,T)
         kinds[kind]=kinds.get(kind,0)+1; n+=1
@@ -73,16 +74,18 @@ sh('adb push p.xml /data/local/tmp/p.xml; adb shell chmod 644 /data/local/tmp/p.
 sh(f'adb shell run-as {PK} mkdir shared_prefs; adb shell run-as {PK} cp /data/local/tmp/p.xml shared_prefs/progress.xml')
 start(); later(); shot('2_migrated'); P([x[0] for x in nodes() if x[0]][:8])
 P('srs entries',prefs('srs').count('\n'))
-tap('Practice ▸'); practice('B_migrated'); time.sleep(1); shot('B_dialog'); P([x[0] for x in nodes() if x[0]])
+menu('Finish without practice'); time.sleep(1); shot('B_skip')
 tap('Stay here'); before=(prefs('srs'),re.search('name="done">(.*?)<',prefs('progress')).group(1))
 # 3 backup, wipe, restore
 menu('Save progress'); time.sleep(3); shot('3_save'); tap('save',exact=False) ; time.sleep(3); P('files',sh('adb shell ls -l /sdcard/Download /sdcard/Documents'))
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs'); start(); later()
-menu('Load progress'); time.sleep(3); shot('3_load'); tap('nihongo-steps-'); time.sleep(3); tap('Load',exact=True) or tap('LOAD',exact=True); time.sleep(2)
+menu('Load progress'); time.sleep(3); shot('3_load'); P([x[0] for x in nodes() if x[0]]); tap('nihongo-steps-'); time.sleep(3); shot('3_confirm'); P([x[0] for x in nodes() if x[0]]); tap('Load',exact=True) or tap('LOAD',exact=True); time.sleep(2)
 after=(prefs('srs'),re.search('name="done">(.*?)<',prefs('progress') or 'name="done"><'))
 P('restore same words:',after[0]==before[0],'same done:',bool(after[1]) and after[1].group(1)==before[1]); shot('3_restored')
 # 4 mark up to
 sh(f'adb shell am force-stop {PK}; adb shell run-as {PK} rm -r shared_prefs'); start(); later()
 menu('I already finished'); sh('adb shell input text 12'); time.sleep(1); shot('4_dialog'); tap('OK',exact=True); shot('4_marked'); P([x[0] for x in nodes() if x[0]][:6])
 menu('Review old words'); time.sleep(1); shot('4_review_only'); P([x[0] for x in nodes() if x[0]]); tap('Close')
-crash(); P('SCRIPT DONE')
+tap('Practice ▸'); practice('B_migrated'); time.sleep(1); shot('B_dialog'); P([x[0] for x in nodes() if x[0]])
+
+tap('Stay here'); crash(); P('SCRIPT DONE')
